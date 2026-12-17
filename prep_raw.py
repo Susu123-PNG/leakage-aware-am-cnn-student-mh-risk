@@ -1,4 +1,4 @@
-"""Data preparation for the original 1,977-record version (Section 4.1.1).
+"""Data preparation for the original 1,977-record version (Section 4.1).
 Reconstructs the composite label and writes one-hot features (48 dims)."""
 import pandas as pd, numpy as np, os
 
