@@ -34,13 +34,16 @@ class MultiScaleCNN(nn.Module):
         self.head = nn.Linear(m, 2)
 
     def forward(self, x):
-        f = torch.cat([b(x.unsqueeze(1)) for b in self.branches], dim=1)  # B x M x L
+        x = x.unsqueeze(1)
+        L = x.shape[-1]
+        outs = [b(x)[..., :L] for b in self.branches]  # even kernels pad to L+1; crop to L
+        f = torch.cat(outs, dim=1)                      # B x M x L
         f = self.se(f)
         return self.head(f.mean(dim=2))
 
 
 class StandardCNN(nn.Module):
-    def __init__(self, ch=24, k=3):
+    def __init__(self, ch=38, k=3):
         super().__init__()
         self.c = nn.Sequential(conv_bn(k, 1, ch), conv_bn(k, ch, ch))
         self.head = nn.Linear(ch, 2)
@@ -67,13 +70,13 @@ def count_params(m):
 
 def build(name):
     if name == "AM-CNN":
-        return MultiScaleCNN(channels=(40, 40, 40), kernels=(2, 3, 5), se=True)
+        return MultiScaleCNN(channels=(43, 43, 43), kernels=(2, 3, 5), se=True)
     if name == "CNN+multi-scale":
         return MultiScaleCNN(channels=(40, 40, 40), kernels=(2, 3, 5), se=False)
     if name == "CNN+SE":
         return MultiScaleCNN(channels=(40, 40, 40), kernels=(3, 3, 3), se=True)
     if name == "PM-CNN":
-        return MultiScaleCNN(channels=(36, 36, 36), kernels=(3, 3, 3), se=True)
+        return MultiScaleCNN(channels=(43, 43, 43), kernels=(3, 3, 3), se=True)
     if name == "CNN":
         return StandardCNN()
     if name == "Transformer":
